@@ -21,12 +21,12 @@ git clone https://github.com/YOUR_USERNAME/CineMate_Robot.git
 cd CineMate_Robot
 
 # .env fayl yarating
-cp .env.example .env
-nano .env   # tokenlarni yozing
+cp config/.env.example config/.env
+nano config/.env   # tokenlarni yozing
 
 # O'rnating va ishga tushiring
 pip install -r requirements.txt
-python bot.py
+python src/bot.py
 ```
 
 ---

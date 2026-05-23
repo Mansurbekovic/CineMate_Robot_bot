@@ -40,8 +40,11 @@ from fastapi.responses import JSONResponse
 from fastapi.middleware.cors import CORSMiddleware
 import uvicorn
 from dotenv import load_dotenv
+from pathlib import Path
 
-load_dotenv()
+# Load .env from config directory
+env_path = Path(__file__).parent.parent / "config" / ".env"
+load_dotenv(env_path)
 
 BOT_TOKEN       = os.getenv("BOT_TOKEN", "")
 TMDB_API_KEY    = os.getenv("TMDB_API_KEY", "")
