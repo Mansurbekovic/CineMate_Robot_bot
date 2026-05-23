@@ -14,6 +14,17 @@ from datetime import datetime, timedelta
 from contextlib import asynccontextmanager
 from collections import defaultdict, deque
 from typing import Optional
+from pathlib import Path
+
+# Logging sozlamalari (Tepaga tartib bilan ko'chirildi)
+logging.basicConfig(
+    format="%(asctime)s | %(levelname)s | %(name)s | %(message)s",
+    level=logging.INFO,
+    handlers=[logging.StreamHandler()],
+)
+log = logging.getLogger("CineMate")
+logging.getLogger("httpx").setLevel(logging.WARNING)
+logging.getLogger("telegram").setLevel(logging.WARNING)
 
 from telegram import (
     Update,
@@ -40,28 +51,28 @@ from fastapi.responses import JSONResponse
 from fastapi.middleware.cors import CORSMiddleware
 import uvicorn
 from dotenv import load_dotenv
-from pathlib import Path
 
-# Load .env from config directory
+# .env faylini yuklash
 env_path = Path(__file__).parent.parent / "config" / ".env"
 load_dotenv(env_path)
 
-BOT_TOKEN       = os.getenv("BOT_TOKEN", "")
-TMDB_API_KEY    = os.getenv("TMDB_API_KEY", "")
-GEMINI_API_KEY  = os.getenv("GEMINI_API_KEY", "")
-WEBHOOK_SECRET  = os.getenv("WEBHOOK_SECRET", "")
-WEBHOOK_URL     = os.getenv("WEBHOOK_URL", "")
-PORT            = int(os.getenv("PORT", 10000))
-DATABASE_URL    = os.getenv("DATABASE_URL", "")
-ADMIN_IDS_RAW   = os.getenv("ADMIN_IDS", "")
-RATE_LIMIT_MAX  = int(os.getenv("RATE_LIMIT_MAX", 30))
-RATE_LIMIT_WIN  = int(os.getenv("RATE_LIMIT_WINDOW", 60))
-CACHE_TTL       = int(os.getenv("CACHE_TTL", 300))
-MAX_SEARCH_LEN  = 100
-MAX_PAGE        = 10
-TMDB_TIMEOUT    = 12
-INLINE_CACHE    = 300
-BOT_VERSION     = "2.0.0"
+# O'zgaruvchilarni sozlash va ko'rinmas xato simvollarni tozalash
+BOT_TOKEN = os.getenv("BOT_TOKEN", "")
+TMDB_API_KEY = os.getenv("TMDB_API_KEY", "")
+GEMINI_API_KEY = os.getenv("GEMINI_API_KEY", "")
+WEBHOOK_SECRET = os.getenv("WEBHOOK_SECRET", "")
+WEBHOOK_URL = os.getenv("WEBHOOK_URL", "")
+PORT = int(os.getenv("PORT", 10000))
+DATABASE_URL = os.getenv("DATABASE_URL", "")
+ADMIN_IDS_RAW = os.getenv("ADMIN_IDS", "")
+RATE_LIMIT_MAX = int(os.getenv("RATE_LIMIT_MAX", 30))
+RATE_LIMIT_WIN = int(os.getenv("RATE_LIMIT_WINDOW", 60))
+CACHE_TTL = int(os.getenv("CACHE_TTL", 300))
+MAX_SEARCH_LEN = 100
+MAX_PAGE = 10
+TMDB_TIMEOUT = 12
+INLINE_CACHE = 300
+BOT_VERSION = "2.0.0"
 
 ADMIN_IDS: set[int] = set()
 for _aid in ADMIN_IDS_RAW.split(","):
@@ -75,19 +86,9 @@ if not TMDB_API_KEY:
     raise RuntimeError("TMDB_API_KEY topilmadi")
 
 TMDB_BASE = "https://api.themoviedb.org/3"
-TMDB_IMG  = "https://image.tmdb.org/t/p/w500"
+TMDB_IMG = "https://image.tmdb.org/t/p/w500"
 TMDB_ORIG = "https://image.tmdb.org/t/p/original"
 TMDB_W342 = "https://image.tmdb.org/t/p/w342"
-
-logging.basicConfig(
-    format="%(asctime)s | %(levelname)s | %(name)s | %(message)s",
-    level=logging.INFO,
-    handlers=[logging.StreamHandler()],
-)
-log = logging.getLogger("CineMate")
-logging.getLogger("httpx").setLevel(logging.WARNING)
-logging.getLogger("telegram").setLevel(logging.WARNING)
-
 TEXTS = {
     "uz": {
         "welcome": (
@@ -1771,9 +1772,10 @@ async def handle_ai_recommendation(
         try:
             await thinking_msg.edit_text(text[:4096], parse_mode=ParseMode.MARKDOWN, reply_markup=kb)
         except Exception:
-            await thinking_msg.edit_text(text[:4096], reply_markup=kb)
-    elif update.message:
-        await safe_reply(update, text, reply_markup=kb)
+            try:
+                await thinking_msg.edit_text(text[:4096], reply_markup=kb)
+            except Exception:
+                log.error("Failed to send AI recommendation message completely.")
 
 
 async def callback_handler(update: Update, ctx: ContextTypes.DEFAULT_TYPE) -> None:
