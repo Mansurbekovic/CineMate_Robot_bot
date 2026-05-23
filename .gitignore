@@ -1,0 +1,39 @@
+# 🔐 MUHIM: Maxfiy ma'lumotlar
+.env
+.env.local
+.env.*.local
+.env.production
+*.env
+
+# Loglar
+*.log
+logs/
+
+# Python
+__pycache__/
+*.py[cod]
+*.so
+.Python
+venv/
+env/
+ENV/
+.venv/
+build/
+dist/
+*.egg-info/
+*.egg
+
+# IDE
+.vscode/
+.idea/
+*.swp
+*~
+
+# OS
+.DS_Store
+Thumbs.db
+
+# Database
+*.db
+*.sqlite
+*.sqlite3
