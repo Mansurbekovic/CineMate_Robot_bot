@@ -52,8 +52,10 @@ from fastapi.middleware.cors import CORSMiddleware
 import uvicorn
 from dotenv import load_dotenv
 
-# .env faylini yuklash
-env_path = Path(__file__).parent.parent / "config" / ".env"
+# .env faylini yuklash (lokal uchun, Render'da environment variables ishlatiladi)
+env_path = Path(__file__).parent / ".env"
+if not env_path.exists():
+    env_path = Path(__file__).parent.parent / "config" / ".env"
 load_dotenv(env_path)
 
 # O'zgaruvchilarni sozlash va ko'rinmas xato simvollarni tozalash
